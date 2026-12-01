@@ -105,14 +105,23 @@ jobs:
 
       - name: 打包（不发布，产物交给发布 job 统一上传）
         env:
-          # 签名：配置了 Developer ID 证书才会签名；没配则产出未签名包（仍可手动安装）
-          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          # 不把空值传给 CSC_*；无证书时明确关闭签名与 hardened runtime。
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
           # 公证：三个都存在才生效，否则 scripts/notarize.cjs 自动跳过
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: npx electron-builder --mac --universal --publish never
+        run: |
+          set -euo pipefail
+          if [ -n "${MAC_CSC_LINK:-}" ]; then
+            export CSC_LINK="$MAC_CSC_LINK"
+            export CSC_KEY_PASSWORD="${MAC_CSC_KEY_PASSWORD:-}"
+            npx electron-builder --mac --universal --publish never
+          else
+            echo "[hts] No Developer ID certificate configured; building unsigned."
+            CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --universal --publish never -c.mac.hardenedRuntime=false
+          fi
 
       - name: 校验产物可安装且可更新
         run: node scripts/check-release.mjs --dir dist --platform mac
