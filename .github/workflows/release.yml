@@ -95,6 +95,9 @@ jobs:
 
       - run: npm ci
 
+      # sharp 的 optionalDependencies 在当前 lockfile 中缺少部分平台锁定记录，CI 显式安装本机运行时。
+      - run: npm install --no-save --no-package-lock --include=optional sharp@0.35.5
+
       # 图标 + 8 个 OCR 语料 + Swift Vision helper（universal）
       - run: npm run assets
 
@@ -139,6 +142,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # 确保当前 Windows runner 的 sharp 原生可选依赖已安装。
+      - run: npm install --no-save --no-package-lock --include=optional sharp@0.35.5
 
       # Windows 不需要 Swift helper，但需要图标与 OCR 语料
       - run: npm run icons
