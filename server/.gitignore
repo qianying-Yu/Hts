@@ -1,0 +1,11 @@
+# Secrets — never commit these
+.env
+*.env
+!.env.example
+
+# Caddy persisted state (created locally by docker compose)
+caddy_data/
+caddy_config/
+
+node_modules/
+*.log

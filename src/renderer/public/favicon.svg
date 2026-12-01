@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1024" y2="1024">
+      <stop offset="0" stop-color="#141D31"/>
+      <stop offset="0.55" stop-color="#1B2540"/>
+      <stop offset="1" stop-color="#0A0E1A"/>
+    </linearGradient>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="512" cy="430" r="560">
+      <stop offset="0" stop-color="#4A68B4" stop-opacity="0.42"/>
+      <stop offset="0.62" stop-color="#344C8E" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#344C8E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stroke" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="960" y2="960">
+      <stop offset="0" stop-color="#A6BCFF" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#B672FF" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="250" y1="300" x2="780" y2="720">
+      <stop offset="0" stop-color="#3BE9C1"/>
+      <stop offset="0.46" stop-color="#5C8DFF"/>
+      <stop offset="1" stop-color="#B672FF"/>
+    </linearGradient>
+    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="512" y1="230" x2="512" y2="790">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.42" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- base -->
+  <rect x="32" y="32" width="960" height="960" rx="232" fill="url(#bg)"/>
+  <rect x="32" y="32" width="960" height="960" rx="232" fill="url(#halo)"/>
+  <rect x="34" y="34" width="956" height="956" rx="230" fill="none" stroke="url(#stroke)" stroke-width="3"/>
+
+  <!-- H: three geometric strokes, angled cuts + rising crossbar -->
+  <g fill="url(#h)">
+    <path d="M328 248 L400 248 L400 728 L352 776 L280 776 L280 296 Z"/>
+    <path d="M672 248 L744 248 L744 728 L696 776 L624 776 L624 296 Z"/>
+    <path d="M400 470 L624 424 L624 548 L400 594 Z"/>
+  </g>
+  <g fill="url(#sheen)">
+    <path d="M328 248 L400 248 L400 728 L352 776 L280 776 L280 296 Z"/>
+    <path d="M672 248 L744 248 L744 728 L696 776 L624 776 L624 296 Z"/>
+    <path d="M400 470 L624 424 L624 548 L400 594 Z"/>
+  </g>
+  <g fill="none" stroke="#DCE6FF" stroke-opacity="0.28" stroke-width="4">
+    <path d="M328 248 L400 248 L400 728 L352 776 L280 776 L280 296 Z"/>
+    <path d="M672 248 L744 248 L744 728 L696 776 L624 776 L624 296 Z"/>
+    <path d="M400 470 L624 424 L624 548 L400 594 Z"/>
+  </g>
+
+  <!-- subtle baseline accent -->
+  <rect x="352" y="846" width="320" height="8" rx="4" fill="url(#h)" opacity="0.8"/>
+  <rect x="412" y="872" width="200" height="6" rx="3" fill="url(#h)" opacity="0.35"/>
+</svg>

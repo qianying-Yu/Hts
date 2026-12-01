@@ -1,0 +1,20 @@
+{
+  # Disable the admin API: nothing else needs to reconfigure Caddy at runtime.
+  admin off
+}
+
+{$DOMAIN} {
+  encode zstd gzip
+
+  # Caddy obtains + renews the TLS certificate automatically. Only 80/443 need
+  # to be reachable; the relay port stays inside the compose network.
+  reverse_proxy relay:8787 {
+    # Required for SSE (stream:true) responses to flush immediately.
+    flush_interval -1
+  }
+
+  header {
+    -Server
+    X-Content-Type-Options nosniff
+  }
+}

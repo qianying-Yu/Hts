@@ -1,0 +1,140 @@
+{
+  "name": "hts",
+  "version": "0.1.1",
+  "description": "Hts - 划词翻译 / 截图 OCR 翻译，跨平台桌面工具",
+  "main": "./out/main/index.js",
+  "author": "Elo",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:raw": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test:translate": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-translate.mjs",
+    "build": "npm run typecheck && electron-vite build",
+    "icons": "node scripts/build-icons.mjs",
+    "ocr:helper": "bash scripts/build-ocr-helper.sh",
+    "ocr:tessdata": "node scripts/download-tessdata.mjs",
+    "assets": "npm run icons && npm run ocr:helper && npm run ocr:tessdata",
+    "dist:mac": "electron-vite build && electron-builder --mac && node scripts/check-release.mjs --platform mac",
+    "dist:win": "electron-vite build && electron-builder --win && node scripts/check-release.mjs --platform win",
+    "check:release": "node scripts/check-release.mjs",
+    "release:mac": "electron-vite build && electron-builder --mac --publish never && node scripts/check-release.mjs --platform mac",
+    "release:win": "electron-vite build && electron-builder --win --publish never && node scripts/check-release.mjs --platform win",
+    "test:updater": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-updater.mjs",
+    "test:release": "node scripts/check-release.mjs --selftest"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.8"
+  },
+  "build": {
+    "appId": "com.hts.desktop",
+    "productName": "Hts",
+    "copyright": "Copyright © 2026 Elo",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "asar": false,
+    "afterSign": "scripts/notarize.cjs",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "qianying-Yu",
+        "repo": "Hts",
+        "releaseType": "release"
+      }
+    ],
+    "generateUpdatesFilesForAllChannels": true,
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/tessdata",
+        "to": "tessdata",
+        "filter": [
+          "*.traineddata"
+        ]
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "resources/tray",
+        "to": "tray",
+        "filter": [
+          "*.png"
+        ]
+      }
+    ],
+    "mac": {
+      "icon": "resources/icon.icns",
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "minimumSystemVersion": "12.0",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "resources/entitlements.mac.plist",
+      "entitlementsInherit": "resources/entitlements.mac.plist",
+      "artifactName": "Hts-${version}-${arch}.${ext}",
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "Hts 需要屏幕录制权限才能截取屏幕进行 OCR 识别。",
+        "NSAccessibilityUsageDescription": "Hts 需要辅助功能权限才能读取你选中的文字。",
+        "LSUIElement": false
+      },
+      "extraResources": [
+        {
+          "from": "resources/ocr",
+          "to": "ocr",
+          "filter": [
+            "hts-helper"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Hts-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Hts",
+      "uninstallDisplayName": "Hts",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": true,
+      "artifactName": "Hts-Setup-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "Hts-${version}-${arch}.${ext}"
+    }
+  }
+}

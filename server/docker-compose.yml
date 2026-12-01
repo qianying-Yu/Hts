@@ -1,0 +1,39 @@
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    # Intentionally NOT published to the host. Only Caddy can reach it.
+    expose:
+      - "8787"
+    # Belt-and-braces: the relay has no need to call anything except the upstream.
+    # Remove this block if your upstream requires extra outbound destinations.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - relay
+    ports:
+      - "80:80"    # required for Let's Encrypt HTTP-01 challenge
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:

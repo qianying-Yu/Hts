@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- macOS menu bar template icon: pure black + alpha only, simplified for 16px -->
+  <g fill="#000000">
+    <path d="M232 156 L392 156 L392 468 L632 468 L632 156 L792 156 L792 868 L632 868 L632 620 L392 620 L392 868 L232 868 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# Hts · 开源仓库忽略规则
+# 原则：源码 / 配置模板 / 文档入库；依赖、构建产物、本地数据、密钥、大体积语料不入库。
+# ---------------------------------------------------------------------------
+
+# 依赖与构建产物
+node_modules/
+out/
+dist/
+# electron-builder 下载缓存（ELECTRON_CACHE / ELECTRON_BUILDER_CACHE 可指到此处）
+.cache/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# 本地运行数据与密钥（绝不提交）
+.workbuddy/
+**/.env
+!**/.env.example
+config.json
+config.json.bak-*
+*.bak-*
+server/caddy_data/
+server/caddy_config/
+
+# 签名 / 公证凭据（只放 GitHub Secrets，绝不入库）
+*.p12
+*.pfx
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+
+
+# OCR 语言包：8 个 *.traineddata 共约 18 MB，clone 后执行
+#   npm run ocr:tessdata
+# 从 tesseract-ocr/tessdata_fast 下载到 resources/tessdata/。
+*.traineddata
+resources/tessdata/
+
+# macOS Vision 原生 helper（编译产物）。clone 后执行
+#   npm run ocr:helper
+# 在 macOS 上用 swiftc 构建 universal 二进制。
+resources/ocr/hts-helper
+resources/ocr/hts-helper-*
+
+# 图标中间产物与二进制图标：由 resources/icon.svg + trayTemplate.svg
+# 通过 npm run assets（scripts/build-icons.mjs）生成，源文件入库、产物不入库。
+resources/icon.iconset/
+resources/icon.png
+resources/icon.icns
+resources/icon.ico
+resources/tray/*.png
