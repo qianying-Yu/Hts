@@ -5,9 +5,8 @@ import fs from 'node:fs'
  *
  *   node scripts/extract-changelog.mjs 0.1.0
  *
- * Matches `## [0.1.0] - 2026-12-01`, `## 0.1.0`, `## [v0.1.0]` alike.
- * Exits non-zero when the section is missing, so CI fails instead of
- * shipping an empty release page.
+ * Matches `## [0.1.0] - 2026-12-01`, `## 0.1.0`, and `## [v0.1.0]`.
+ * Exits non-zero when the section is missing or empty.
  */
 const version = (process.argv[2] || '').trim()
 if (!version) {
@@ -21,19 +20,17 @@ if (!fs.existsSync(file)) {
   process.exit(1)
 }
 
-const text = fs.readFileSync(file, 'utf-8')
+const lines = fs.readFileSync(file, 'utf-8').split(/\r?\n/)
 const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const pattern = new RegExp(
-  `^##\\s*(?:\\[)?v?${escaped}(?:\\])?[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|\\s*$)`,
-  'm'
-)
-const match = text.match(pattern)
-if (!match) {
+const heading = new RegExp(`^##\\s*(?:\\[)?v?${escaped}(?:\\])?(?:\\s|$)`)
+const start = lines.findIndex(line => heading.test(line))
+if (start < 0) {
   console.error(`CHANGELOG.md 里没有 ${version} 的条目（需要形如 "## [${version}] - YYYY-MM-DD"）`)
   process.exit(1)
 }
 
-const body = match[1].trim()
+const next = lines.findIndex((line, index) => index > start && /^##\s/.test(line))
+const body = lines.slice(start + 1, next < 0 ? lines.length : next).join('\n').trim()
 if (!body) {
   console.error(`CHANGELOG.md 里 ${version} 的条目是空的`)
   process.exit(1)
