@@ -70,6 +70,18 @@ exports.default = async function adHocSign(context) {
     return
   }
 
+  const dir = context.appOutDir
+  const outDirName = path.basename(dir)
+
+  // Universal builds run afterPack once for each temporary architecture slice,
+  // then merge those bundles. Signing either slice here creates different
+  // CodeResources files and prevents the universal merge. The hook runs again
+  // on the merged app, which is the bundle that must receive the signature.
+  if (/(?:x64|arm64)-temp$/.test(outDirName)) {
+    console.log('[hts] adhoc-sign: skipping temporary universal input slice')
+    return
+  }
+
   // electron-builder flips Electron fuses AFTER afterPack and immediately
   // before signing ("the fuses MUST be flipped right before signing", see
   // platformPackager.js). Flipping a fuse rewrites the Electron binary and
@@ -85,7 +97,6 @@ exports.default = async function adHocSign(context) {
     )
   }
 
-  const dir = context.appOutDir
   const entry = fs.readdirSync(dir).find((name) => name.endsWith('.app'))
   if (!entry) {
     console.warn(`[hts] adhoc-sign: no .app in ${dir}, skipped`)
