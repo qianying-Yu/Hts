@@ -5,10 +5,16 @@ import {
   desktopCapturer,
   ipcMain,
   screen,
+  systemPreferences,
   type Display,
   type NativeImage
 } from 'electron'
 import fs from 'node:fs/promises'
+import {
+  captureErrorText,
+  captureFailureMessage,
+  type ScreenPermission
+} from '@shared/capture-error'
 import { IPC, type CaptureDisplay, type CaptureRect } from '@shared/types'
 import { tempImagePath } from './env'
 import { hideResultForCapture, restoreResultAfterCapture } from './result'
@@ -24,6 +30,21 @@ export interface CapturedImage {
 }
 
 const log = (message: string): void => console.log(`[hts] ${message}`)
+
+/**
+ * Screen Recording is a TCC grant evaluated when the process starts. Reading
+ * it here separates "checkbox not ticked" from "grant exists but the bundle
+ * has no code identity for TCC to bind to" — two failures with the same raw
+ * desktopCapturer error.
+ */
+function screenPermission(): ScreenPermission {
+  if (process.platform !== 'darwin') return 'not-required'
+  try {
+    return systemPreferences.getMediaAccessStatus('screen') as ScreenPermission
+  } catch {
+    return 'unknown'
+  }
+}
 
 let active = false
 let windows: BrowserWindow[] = []
@@ -106,7 +127,8 @@ export async function startCapture(): Promise<CapturedImage | null> {
   }
   active = true
   displayList = screen.getAllDisplays()
-  log(`capture: start, ${displayList.length} display(s)`)
+  const permission = screenPermission()
+  log(`capture: start, ${displayList.length} display(s), screen permission=${permission}`)
 
   const state = suspendHtsWindows()
   if (state.settingsHidden || state.resultHidden) {
@@ -128,11 +150,14 @@ export async function startCapture(): Promise<CapturedImage | null> {
         fetchWindowIcons: false
       })
     } catch (error) {
-      throw new Error(`屏幕捕获失败：${(error as Error).message}`)
+      const detail = captureErrorText(error)
+      log(`capture: desktopCapturer failed (permission=${permission}): ${detail}`)
+      throw new Error(captureFailureMessage(permission, detail))
     }
 
     if (!sources.length) {
-      throw new Error('无法读取屏幕，请在系统设置中允许「屏幕录制」权限后重试')
+      log(`capture: getSources returned no sources (permission=${permission})`)
+      throw new Error(captureFailureMessage(permission, '未返回任何屏幕源'))
     }
 
     thumbnails = new Map()
@@ -159,7 +184,7 @@ export async function startCapture(): Promise<CapturedImage | null> {
     }
 
     if (!displays.length) {
-      throw new Error('屏幕画面为空，请检查「屏幕录制」权限')
+      throw new Error(`屏幕画面为空（屏幕录制权限：${permission}），请检查权限后彻底退出应用再重开`)
     }
     currentDisplays = displays
 
