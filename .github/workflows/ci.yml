@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:translate
+      - run: npm run test:capture
       - run: npm run test:updater
       - run: npm run test:release
       - run: npm run build
