@@ -1,7 +1,7 @@
 <div align="center">
   <img src="resources/icon.svg" width="96" alt="Hts logo" />
-  <h1>Hts</h1>
-  <p>跨平台的划词翻译 / 截图 OCR 翻译工具 —— 一个统一的翻译框，六个快捷键。</p>
+  <h1>Hts 划词翻译软件</h1>
+  <p>macOS / Windows 桌面划词翻译、截图翻译与 OCR 文字识别工具。Cross-platform text selection translator with screen OCR.</p>
 </div>
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
