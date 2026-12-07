@@ -1,6 +1,7 @@
 import {
   app,
   Menu,
+  net,
   nativeImage,
   nativeTheme,
   Notification,
@@ -24,7 +25,7 @@ import { getPermissions } from './permissions'
 import { destroyResult, initResultIpc, prewarmResultWindow } from './result'
 import { initShortcuts, releaseShortcuts } from './shortcuts'
 import { showSettings } from './settings'
-import { clearTranslateCache } from './translate'
+import { clearTranslateCache, setHttpFetch } from './translate'
 import { disposeUpdater, initUpdater, checkForUpdates } from './updater'
 
 /**
@@ -142,11 +143,15 @@ async function bootstrap(): Promise<void> {
     iconPath: appIconPath,
     copyright: 'Copyright © 2026 Elo'
   })
-  if (process.platform === 'win32' && app.isPackaged) {
+  if (process.platform === 'win32') {
     // Must match electron-builder's appId, otherwise taskbar grouping and
     // toast notifications point at the wrong shortcut.
     app.setAppUserModelId('com.hts.desktop')
   }
+  // Node's fetch ignores Electron's Windows system proxy configuration.
+  setHttpFetch((input, init) =>
+    net.fetch(typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url, init)
+  )
 
   const configFile = path.join(app.getPath('userData'), 'config.json')
   const firstRun = !fs.existsSync(configFile)
