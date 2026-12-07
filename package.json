@@ -86,6 +86,10 @@
         "filter": [
           "*.png"
         ]
+      },
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "mac": {
