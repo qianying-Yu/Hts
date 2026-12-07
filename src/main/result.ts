@@ -36,6 +36,8 @@ function createWindow(): BrowserWindow {
   const startedAt = Date.now()
   const created = new BrowserWindow({
     ...baseWindowOptions,
+    // Show Hts in the Windows taskbar while a translation result is visible.
+    skipTaskbar: process.platform !== 'win32',
     width: WIDTH,
     height: HEIGHT,
     minWidth: 420,
