@@ -5,6 +5,12 @@ import { parseLicenseKey } from '../shared/license.ts'
 import { createHash } from 'node:crypto'
 
 const TIMEOUT = 20_000
+// Production wires Electron's Chromium stack so system and PAC proxies work.
+let httpFetch: typeof fetch = (...args) => fetch(...args)
+
+export function setHttpFetch(fetcher: typeof fetch): void {
+  httpFetch = fetcher
+}
 /** Short backoff for transient errors (network, 5xx, generic rate limit). */
 const FAST_RETRY_DELAYS = [700, 1600, 2400]
 /** Long backoff for server-side overload (e.g. Zhipu 1305): providers advise widening the interval. */
@@ -252,7 +258,7 @@ async function request(
   for (let attempt = 0; attempt <= retries; attempt++) {
     let response: Response
     try {
-      response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT) })
+      response = await httpFetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT) })
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
       lastError = new RequestError(
