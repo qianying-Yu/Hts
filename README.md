@@ -57,7 +57,8 @@ Hts 从取词、截图、OCR、翻译到图标全部原创实现。它解决一�
 
 | 平台 | 文件 | 说明 |
 |---|---|---|
-| macOS（Apple 芯片 / Intel 通用） | `Hts-<版本>-universal.dmg` | 拖入「应用程序」 |
+| macOS（Apple 芯片） | `Hts-<版本>-arm64.dmg` | M1 / M2 / M3 / M4，拖入「应用程序」 |
+| macOS（Intel） | `Hts-<版本>-x64.dmg` | Intel 芯片 Mac，拖入「应用程序」 |
 | Windows 10 / 11（x64） | `Hts-Setup-<版本>-x64.exe` | 按向导安装；支持差分更新 |
 
 每个 Release 附件里都有 `SHA256SUMS.txt`，可用 `shasum -a 256 -c SHA256SUMS.txt`（macOS）或
