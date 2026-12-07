@@ -1,6 +1,6 @@
 import { BrowserWindow } from 'electron'
 import path from 'node:path'
-import { appIconPath } from './env'
+import { windowIconPath } from './env'
 
 export type PageName = 'index' | 'result' | 'capture'
 
@@ -26,7 +26,7 @@ export const baseWindowOptions = {
   hasShadow: false,
   // macOS takes the icon from the bundle, so this only affects Windows/Linux
   // taskbar + Alt-Tab. Without it a dev build shows the Electron atom logo.
-  icon: appIconPath,
+  icon: windowIconPath,
   webPreferences: {
     preload: path.join(__dirname, '..', 'preload', 'index.js'),
     contextIsolation: true,
