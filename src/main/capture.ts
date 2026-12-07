@@ -195,6 +195,8 @@ export async function startCapture(): Promise<CapturedImage | null> {
         y: display.y,
         width: display.width,
         height: display.height,
+        // Cover the Windows taskbar so it does not look like a second bottom bar.
+        fullscreen: process.platform === 'win32',
         movable: false,
         enableLargerThanScreen: true,
         alwaysOnTop: true,

@@ -13,7 +13,7 @@
 
 | 平台 | 清单文件 | 安装包 |
 |---|---|---|
-| macOS | `latest-mac.yml` | `Hts-<版本>-universal.zip`（自动更新用）+ `.dmg`（首次安装用） |
+| macOS | `latest-mac.yml` | `Hts-<版本>-arm64.zip` / `x64.zip`（自动更新用）+ 对应架构 `.dmg`（首次安装用） |
 | Windows | `latest.yml` | `Hts-Setup-<版本>-x64.exe`（同时用于安装与差分更新） |
 
 客户端启动 15 秒后静默检查，之后每 4 小时一次，请求：
@@ -124,7 +124,7 @@ git push origin main --tags
 推送 `v*` 标签即触发 `.github/workflows/release.yml`：
 
 1. **校验**：标签必须等于 `package.json` 的 `version`，否则直接失败；
-2. **构建 macOS（universal）**：`npm run assets` → 打包 dmg + zip → 有证书则签名并公证（`scripts/notarize.cjs`）→ 跑 `check-release.mjs` 核对清单/哈希/`app-update.yml` → 上传 artifact；
+2. **构建 macOS（arm64 + x64）**：`npm run assets` → 打包 dmg + zip → 有证书则签名并公证（`scripts/notarize.cjs`）→ 跑 `check-release.mjs` 核对清单/哈希/`app-update.yml` → 上传 artifact；
 3. **构建 Windows（x64）**：图标 + OCR 语料 → 打包 NSIS → 跑 `check-release.mjs` 核对清单/哈希 → 上传 artifact；
 4. **原子发布**：两个平台都成功后，下载全部产物 → 生成 `SHA256SUMS.txt` → 建 Release 并上传。
 
@@ -137,7 +137,7 @@ git push origin main --tags
 gh release view v0.1.2 --json assets --jq '.assets[].name'
 ```
 
-必须同时看到：`Hts-0.1.2-universal.dmg`、`Hts-0.1.2-universal.zip`、
+必须同时看到：`Hts-0.1.2-arm64.dmg`、`Hts-0.1.2-x64.dmg` 及对应 zip、
 `Hts-Setup-0.1.2-x64.exe`、`latest-mac.yml`、`latest.yml`、`SHA256SUMS.txt`。
 
 再确认 `latest-mac.yml` 里的 `version` 是新版本、`path` 指向的 zip 名字对得上：
@@ -246,7 +246,7 @@ gh release create v0.1.2 dist/*.dmg dist/*.zip dist/latest-mac.yml \
 ```
 
 如果你更信任 electron-builder 自己上传，把最后一步换成
-`npx electron-builder --mac --universal --publish always`。
+`npx electron-builder --mac --arm64 --x64 --publish always`。
 注意：**它是立即公开的**，没有 CI 那种「全部成功才出现」的保护，
 也不会在发布前过 `check:release`。建议本地只用来验证，正式发布走 CI。
 

@@ -1,5 +1,5 @@
 import { BrowserWindow, nativeTheme, screen } from 'electron'
-import { appIconPath } from './env'
+import { windowIconPath } from './env'
 import { baseWindowOptions, loadPage } from './windows'
 
 const WIDTH = 880
@@ -17,6 +17,7 @@ export function showSettings(): void {
   const area = screen.getPrimaryDisplay().workArea
   win = new BrowserWindow({
     ...baseWindowOptions,
+    skipTaskbar: false,
     width: WIDTH,
     height: HEIGHT,
     minWidth: 720,
@@ -26,7 +27,7 @@ export function showSettings(): void {
     hasShadow: true,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#070a12' : '#eaf0fa',
     title: 'Hts',
-    icon: appIconPath,
+    icon: windowIconPath,
     x: Math.round(area.x + (area.width - WIDTH) / 2),
     y: Math.round(area.y + (area.height - HEIGHT) / 2)
   })

@@ -28,7 +28,7 @@ Hts 是一个常驻在托盘的桌面翻译工具。它把「取词 → 识别 �
 
 | 方式 | 步骤 |
 |---|---|
-| 安装包 | 从 [Releases](https://github.com/qianying-Yu/Hts/releases/latest) 下载 `Hts-<版本>-universal.dmg`（macOS，Apple 芯片与 Intel 通用）或 `Hts-Setup-<版本>-x64.exe`（Windows） |
+| 安装包 | 从 [Releases](https://github.com/qianying-Yu/Hts/releases/latest) 下载 `Hts-<版本>-arm64.dmg`（Apple 芯片）或 `Hts-<版本>-x64.dmg`（Intel）或 `Hts-Setup-<版本>-x64.exe`（Windows） |
 | 源码运行 | `git clone` → `npm install` → `npm run assets` → `npm run dev`；打安装包用 `npm run dist:mac` / `npm run dist:win` |
 
 > `npm run assets` 只在源码方式下需要：它会下载 8 个 OCR 语言包（约 18 MB）并在 macOS 上编译 Vision helper。这两类产物不随仓库分发。

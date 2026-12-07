@@ -63,7 +63,7 @@ jobs:
 
           ### 下载与安装
 
-          - **macOS**：下载 \`Hts-${{ steps.meta.outputs.version }}-universal.dmg\`，拖入「应用程序」。
+          - **macOS**：下载 \`Hts-${{ steps.meta.outputs.version }}-arm64.dmg（Apple 芯片）或 `Hts-${{ steps.meta.outputs.version }}-x64.dmg`（Intel）\`，拖入「应用程序」。
           - **Windows**：下载 \`Hts-Setup-${{ steps.meta.outputs.version }}-x64.exe\`，按向导安装。
           - 已安装旧版的用户无需手动下载：应用会在启动后检查并提示更新。
           - 安装包校验和见附件 \`SHA256SUMS.txt\`。
@@ -80,7 +80,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    name: 构建 macOS（universal）
+    name: 构建 macOS（arm64 + x64）
     needs: prepare
     runs-on: macos-15
     steps:
@@ -98,7 +98,7 @@ jobs:
       # sharp 的 optionalDependencies 在当前 lockfile 中缺少部分平台锁定记录，CI 显式安装本机运行时。
       - run: npm install --no-save --no-package-lock --include=optional sharp@0.35.5
 
-      # 图标 + 8 个 OCR 语料 + Swift Vision helper（universal）
+      # 图标 + 8 个 OCR 语料 + Swift Vision helper（通用）
       - run: npm run assets
 
       - run: npm run build
@@ -117,10 +117,10 @@ jobs:
           if [ -n "${MAC_CSC_LINK:-}" ]; then
             export CSC_LINK="$MAC_CSC_LINK"
             export CSC_KEY_PASSWORD="${MAC_CSC_KEY_PASSWORD:-}"
-            npx electron-builder --mac --universal --publish never
+            npx electron-builder --mac --arm64 --x64 --publish never
           else
             echo "[hts] No Developer ID certificate configured; building unsigned."
-            CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --universal --publish never -c.mac.hardenedRuntime=false
+            CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --arm64 --x64 --publish never -c.mac.hardenedRuntime=false
           fi
 
       - name: 校验产物可安装且可更新
